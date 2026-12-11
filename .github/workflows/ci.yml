@@ -1,4 +1,3 @@
-#cid
 name: CI/CD Pipeline
 
 on:
@@ -13,7 +12,7 @@ env:
   AWS_REGION: ${{ vars.AWS_REGION }}
   ECR_REPOSITORY: ${{ vars.ECR_REPOSITORY }}
   HELM_REPO_NAME: ${{ vars.HELM_REPO_NAME }}
-  SONAR_HOST_URL: http://sonarqube.groophy.in
+  SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
 
 jobs:
   build-and-sonar:
@@ -51,22 +50,8 @@ jobs:
       - name: Build, run unit tests, and generate Checkstyle report
         run: mvn clean verify checkstyle:checkstyle -B
 
-      - name: Validate SonarQube host
-        run: |
-          if [ -z "${SONAR_HOST_URL}" ]; then
-            echo "SONAR_HOST_URL is not configured."
-            echo "Use http://sonarqube.groophy.in for Nginx on port 80."
-            exit 1
-          fi
-          if [[ "${SONAR_HOST_URL}" != http://* && "${SONAR_HOST_URL}" != https://* ]]; then
-            echo "SONAR_HOST_URL must start with http:// or https://"
-            exit 1
-          fi
-
       - name: Run SonarQube scan
         uses: sonarsource/sonarqube-scan-action@v2
-        with:
-          args: "-Dsonar.host.url=${{ env.SONAR_HOST_URL }}"
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: ${{ env.SONAR_HOST_URL }}
